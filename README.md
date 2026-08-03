@@ -1,66 +1,265 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# HES Lab Web Profile
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A Laravel-based web profile application for the **Hardware & Embedded System (HES) Laboratory**.  
+This project provides a public-facing website for lab information and an admin dashboard to manage members, publications, and activities.
 
-## About Laravel
+## Table of Contents
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- [Overview](#overview)
+- [Key Features](#key-features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Data Model](#data-model)
+- [Application Routes](#application-routes)
+- [Getting Started](#getting-started)
+  - [Prerequisites](#prerequisites)
+  - [Installation](#installation)
+  - [Run in Development](#run-in-development)
+- [Build Frontend Assets](#build-frontend-assets)
+- [Testing](#testing)
+- [Admin Access](#admin-access)
+- [File Upload Notes](#file-upload-notes)
+- [Troubleshooting](#troubleshooting)
+- [License](#license)
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Overview
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+This application is designed to present HES Lab information through:
 
-## Learning Laravel
+- Home page with selected activities and members
+- Dedicated pages for members, publications, and gallery
+- Admin interface to perform CRUD operations for core content
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+The application uses Laravel's MVC architecture with Blade templates and a simple session-based admin gate.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Key Features
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Public Website
 
-## Laravel Sponsors
+- Landing page (`/`) with highlighted:
+  - Activities
+  - Members
+  - Publication section
+- Members page (`/members`)
+- Publications page (`/publication`)
+- Gallery page (`/gallery`)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Admin Dashboard
 
-### Premium Partners
+- Login/logout flow
+- Protected admin routes via middleware (`admin`)
+- CRUD management for:
+  - Members
+  - Publications
+  - Activities
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+### Data Visualization
 
-## Contributing
+- Member major distribution (pie chart data)
+- Member intake year distribution derived from NIM (bar chart data)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Tech Stack
 
-## Code of Conduct
+- **Backend:** PHP 8.2+, Laravel 11
+- **Frontend:** Blade, Bootstrap, CSS, JavaScript
+- **Bundler:** Vite
+- **Database:** SQLite (default in `.env.example`, configurable)
+- **Testing:** PHPUnit
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## Project Structure
 
-## Security Vulnerabilities
+```text
+app/
+  Http/
+    Controllers/
+      ActivityController.php
+      MemberController.php
+      PublicationController.php
+      SiteController.php
+    Middleware/
+      CheckAdmin.php
+  Models/
+    Activity.php
+    Member.php
+    Publication.php
+database/
+  migrations/
+resources/
+  views/
+    layout/      # Public pages
+    admin/       # Admin pages
+routes/
+  web.php
+public/
+  assets/
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Data Model
+
+### `members`
+
+- `name`
+- `nim`
+- `major`
+- `position`
+- `linked`
+- `github` (nullable)
+- `instagram` (nullable)
+- `email`
+- `image` (nullable)
+
+### `publications`
+
+- `title`
+- `author`
+- `year`
+- `publisher`
+- `link`
+
+### `activities`
+
+- `name`
+- `description`
+- `image` (nullable)
+
+## Application Routes
+
+### Public Routes
+
+- `GET /` → Homepage
+- `GET /members` → Member list page
+- `GET /publication` → Publication list page
+- `GET /gallery` → Activity gallery page
+
+### Authentication Routes
+
+- `GET /login` → Admin login form
+- `POST /login` → Login process
+- `GET /logout` → Logout process
+
+### Admin-Protected Routes
+
+Under `admin` middleware:
+
+- Members:
+  - `GET /admin/members`
+  - `GET /admin/members/add`
+  - `POST /admin/members`
+  - `GET /admin/members/{member}/edit`
+  - `PUT /admin/members/{member}`
+  - `DELETE /admin/members/{member}`
+- Publications:
+  - `GET /admin/publications`
+  - `GET /admin/publications/add`
+  - `POST /admin/publications`
+  - `GET /admin/publications/{publication}/edit`
+  - `PUT /admin/publications/{publication}`
+  - `DELETE /admin/publications/{publication}`
+- Activities:
+  - `GET /admin/activities`
+  - `GET /admin/activities/add`
+  - `POST /admin/activities`
+  - `GET /admin/activities/{activity}/edit`
+  - `PUT /admin/activities/{activity}`
+  - `DELETE /admin/activities/{activity}`
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have:
+
+- PHP 8.2+
+- Composer
+- Node.js 18+ and npm
+- A database engine (SQLite by default)
+
+### Installation
+
+1. Clone the repository.
+2. Install PHP dependencies:
+   ```bash
+   composer install
+   ```
+3. Install JavaScript dependencies:
+   ```bash
+   npm install
+   ```
+4. Create environment file:
+   ```bash
+   cp .env.example .env
+   ```
+5. Generate application key:
+   ```bash
+   php artisan key:generate
+   ```
+6. Create SQLite database file (if using SQLite):
+   ```bash
+   mkdir -p database
+   touch database/database.sqlite
+   ```
+7. Run migrations:
+   ```bash
+   php artisan migrate
+   ```
+8. Create storage symlink for uploaded images:
+   ```bash
+   php artisan storage:link
+   ```
+
+### Run in Development
+
+Run backend + queue listener + logs + Vite in one command:
+
+```bash
+composer run dev
+```
+
+Or run services manually in separate terminals:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+## Build Frontend Assets
+
+```bash
+npm run build
+```
+
+## Testing
+
+Run PHPUnit tests:
+
+```bash
+php artisan test
+```
+
+## Admin Access
+
+Current admin credential check is implemented directly in `SiteController`:
+
+- Username: `admin`
+- Password: `h3sl4b`
+
+> For production use, replace this with proper Laravel authentication and secure credential management.
+
+## File Upload Notes
+
+- Member image validation uses **1:1** ratio.
+- Activity image validation uses **4:3** ratio.
+- Uploaded files are stored on the `public` disk (`storage/app/public`).
+
+## Troubleshooting
+
+- If images are not displayed, run:
+  ```bash
+  php artisan storage:link
+  ```
+- If migration fails on first setup, verify `.env` database settings.
+- If admin pages redirect to login, ensure session storage is working and you are logged in.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+This project is open-sourced under the [MIT License](https://opensource.org/licenses/MIT).
